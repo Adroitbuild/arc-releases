@@ -35,9 +35,27 @@
   .meta { font-size:12px; color:var(--ink3); margin-top:6px; } .meta .bad { color:#c0392b; }
   #gate { max-width:420px; margin:12vh auto; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:24px; }
   #gate h2 { margin:0 0 6px; } #gate p { color:var(--ink2); } #gate input { width:100%; margin:10px 0; }
+  .tabs { display:flex; gap:2px; padding:3px; border-radius:10px; background:var(--soft); } .tabs button { border:0; background:none; padding:5px 12px; border-radius:8px; color:var(--ink2); } .tabs button.on { background:var(--surface); color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.08); }
+  body.webtab main, body.webtab #q { display:none; }
+  #web { padding:18px 24px 40px; max-width:1240px; }
+  .wtop { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; flex-wrap:wrap; } .wtop h2 { margin:0; font-size:20px; letter-spacing:-.02em; }
+  .rng { display:flex; gap:2px; padding:3px; border-radius:10px; background:var(--soft); } .rng button { border:0; background:none; padding:5px 12px; border-radius:8px; color:var(--ink2); } .rng button.on { background:var(--surface); color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.08); }
+  .wk { display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:10px; margin-bottom:14px; }
+  .chart { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:16px 16px 10px; margin-bottom:14px; }
+  .chart .leg { display:flex; gap:14px; font-size:12px; color:var(--ink3); margin-bottom:10px; } .chart .leg i { display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+  .bars { display:flex; align-items:flex-end; gap:3px; height:150px; } .bar { flex:1; min-width:0; display:flex; flex-direction:column; justify-content:flex-end; height:100%; position:relative; }
+  .bar .v { background:#d9d5fb; border-radius:4px 4px 0 0; min-height:2px; } .bar .dl { position:absolute; left:20%; right:20%; bottom:0; background:var(--accent); border-radius:3px 3px 0 0; }
+  .bar:hover .v { background:#c5bff8; } .bar .tip { display:none; position:absolute; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; font-size:11px; padding:5px 8px; border-radius:7px; white-space:nowrap; z-index:2; } .bar:hover .tip { display:block; }
+  .xax { display:flex; justify-content:space-between; font-size:11px; color:var(--ink3); margin-top:6px; }
+  .scrl { margin-bottom:10px; } .scrl .li i { background:#ecebfd; }
+  .lists { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; }
+  .lst { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 16px; } .lst h4 { margin:0 0 10px; font-size:13px; }
+  .li { position:relative; display:flex; justify-content:space-between; gap:10px; padding:5px 8px; font-size:13px; border-radius:7px; overflow:hidden; } .li span { position:relative; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .li b { position:relative; font-weight:500; }
+  .li i { position:absolute; inset:0 auto 0 0; background:var(--soft); border-radius:7px; }
+  @media (max-width: 820px) { #web { padding:14px; } .wk { grid-template-columns:repeat(2, minmax(0, 1fr)); } .lists { grid-template-columns:1fr; } .bars { height:110px; } header .tabs { order:2; } }
   .back { margin-bottom:14px; } .mback { display:none; }
   @media (max-width: 820px) {
-    header { padding:10px 14px; gap:8px; flex-wrap:wrap; } header .sp, header a.sub { display:none; } header b { flex:1; }
+    header { padding:10px 14px; gap:8px; flex-wrap:wrap; } header .sp, header a.sub { display:none; } header b { flex:none; } header .tabs { order:1; margin-right:auto; } header #reload, header #out { order:2; }
     header input[type=search] { order:5; flex:1 1 100%; min-width:0; }
     main { display:block; height:auto; } .left { border-right:0; } .col { overflow:visible; }
     .kpis { grid-template-columns:repeat(2, 1fr); padding:12px 14px; } .kpi:last-child:nth-child(odd) { grid-column:1 / -1; }
@@ -64,8 +82,9 @@
   <p class="sub" id="gerr"></p>
 </div>
 <div id="app" hidden>
-  <header><b>Arc · Users</b><input type="search" id="q" placeholder="Search email or name"><span class="sp"></span><a class="sub" href="https://eu.posthog.com/project/404044" target="_blank">Usage analytics in PostHog ↗</a><button id="reload">Refresh</button><button id="out">Lock</button></header>
-  <main><div class="col left"><div class="kpis" id="kpis"></div><div class="filters" id="filters"></div><table><thead><tr><th>User</th><th>Plan</th><th>Signed up</th><th>Last used</th><th>AI engine</th><th>Time in Arc</th><th>Messages</th><th>Credits</th><th>Chats</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <header><b>Arc</b><nav class="tabs"><button data-tab="users" class="on">Users</button><button data-tab="web">Website</button></nav><input type="search" id="q" placeholder="Search email or name"><span class="sp"></span><a class="sub" href="https://eu.posthog.com/project/404044" target="_blank">Usage analytics in PostHog ↗</a><button id="reload">Refresh</button><button id="out">Lock</button></header>
+  <section id="web" hidden></section>
+  <main><div class="col left"><div class="kpis" id="kpis"></div><div class="filters" id="filters"></div><table><thead><tr><th>User</th><th>Plan</th><th>Signed up</th><th>Last used</th><th>Location</th><th>AI engine</th><th>Time in Arc</th><th>Messages</th><th>Credits</th><th>Chats</th></tr></thead><tbody id="rows"></tbody></table></div>
   <div class="col right" id="detail"><div class="empty">Pick a user to see their details and shared chats.</div></div></main>
 </div>
 <script>
@@ -77,6 +96,46 @@ const ENGINE = { arc: 'Arc credits', claude: 'Claude Code', codex: 'Codex' };
 const hrs = (m) => !m ? '0 h' : m < 60 ? `${m} min` : `${(m / 60).toFixed(m < 600 ? 1 : 0)} h`;
 const day = (t) => t ? new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 document.addEventListener('click', (e) => { if (e.target.closest('#mback')) { document.body.classList.remove('detail'); sel = null; rows(); } });
+
+// ── the Website tab: the site's visitors, sources and downloads, from PostHog ──
+let webDays = 30;
+const NICE = { campaign: 'Tagged links (utm)', source: 'Where they came from', country: 'Countries', city: 'Cities', page: 'Pages', device: 'Devices', os: 'Systems', file: 'Downloads by file', click: 'Most clicked' };
+const SOURCES = [[/linkedin|lnkd\.in/, 'LinkedIn'], [/(^|\.)t\.co$|twitter|x\.com/, 'X (Twitter)'], [/instagram/, 'Instagram'], [/facebook|fb\.com|fb\.me/, 'Facebook'], [/whatsapp|wa\.me/, 'WhatsApp'], [/google\./, 'Google search'], [/bing\./, 'Bing'], [/duckduckgo/, 'DuckDuckGo'], [/youtube|youtu\.be/, 'YouTube'], [/reddit/, 'Reddit'], [/chatgpt|openai/, 'ChatGPT'], [/claude\.ai|anthropic/, 'Claude'], [/perplexity/, 'Perplexity'], [/mail\.|gmail|outlook/, 'Email'], [/slack/, 'Slack'], [/discord/, 'Discord'], [/telegram|t\.me/, 'Telegram'], [/github/, 'GitHub']];
+const source = (v) => { for (const [re, n] of SOURCES) if (re.test(String(v).toLowerCase())) return n; return v; };
+const label = (k, v) => v === '(none)' ? (k === 'source' ? 'Direct or unknown' : 'Unknown') : k === 'source' && v === '$direct' ? 'Direct (typed, bookmark or an app)' : k === 'source' ? source(v) : k === 'file' ? ({ 'Arc-Setup.exe': 'Windows', 'Arc-arm64.dmg': 'Mac (Apple silicon)', 'Arc-x64.dmg': 'Mac (Intel)' }[v] || v) : v;
+async function loadWeb() {
+  const w = $('#web');
+  w.innerHTML = `<div class="wtop"><h2>Website</h2><div class="rng">${[7, 30, 90].map((d) => `<button data-days="${d}" class="${d === webDays ? 'on' : ''}">${d} days</button>`).join('')}</div></div><div class="sub">Loading…</div>`;
+  let s;
+  try { s = await api('/v1/admin/web?days=' + webDays); } catch (e) { w.querySelector('.sub').textContent = e.message; return; }
+  if (s.off) { w.querySelector('.sub').textContent = 'Website numbers need the POSTHOG_PERSONAL_KEY secret in Supabase.'; return; }
+  const rate = s.visitors ? Math.round((s.downloaders / s.visitors) * 1000) / 10 : 0;
+  const secs = s.avgSeconds ? (s.avgSeconds < 60 ? `${s.avgSeconds}s` : `${Math.floor(s.avgSeconds / 60)}m ${s.avgSeconds % 60}s`) : '—';
+  const k = [[s.visitors.toLocaleString(), 'Visitors'], [s.views.toLocaleString(), 'Page views'], [s.downloads.toLocaleString(), 'Download clicks'], [rate + '%', 'Visitors who downloaded'], [secs, 'Time on a page'], [s.scroll ? s.scroll.avg + '%' : '—', 'Of the page seen, on average']];
+  // every day in the range, including quiet ones
+  const byDay = Object.fromEntries((s.daily || []).map((x) => [String(x.d).slice(0, 10), x]));
+  const days = Array.from({ length: s.days }, (_, i) => { const d = new Date(Date.now() - (s.days - 1 - i) * 864e5); const key = d.toISOString().slice(0, 10); return { ...(byDay[key] || { visitors: 0, views: 0, downloads: 0 }), d }; });
+  const max = Math.max(1, ...days.map((x) => x.visitors));
+  const fmt = (d) => d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  const list = (key) => { const merged = {}; for (const r of s.lists?.[key] || []) { const l = label(key, r.v); merged[l] = (merged[l] || 0) + r.n; } const rows = Object.entries(merged).map(([v, n]) => ({ v, n, named: true })).sort((a, b) => b.n - a.n); const top = Math.max(1, ...rows.map((r) => r.n));
+    return `<div class="lst"><h4>${NICE[key]}</h4>${rows.length ? rows.map((r) => `<div class="li"><i style="width:${(r.n / top * 100).toFixed(1)}%"></i><span>${esc(r.v)}</span><b>${r.n.toLocaleString()}</b></div>`).join('') : '<div class="sub">Nothing yet</div>'}</div>`; };
+  w.innerHTML = `<div class="wtop"><h2>Website</h2><div class="rng">${[7, 30, 90].map((d) => `<button data-days="${d}" class="${d === webDays ? 'on' : ''}">${d} days</button>`).join('')}</div></div>
+    <div class="wk">${k.map(([v, l]) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+    <div class="chart"><div class="leg"><span><i style="background:#d9d5fb"></i>Visitors</span><span><i style="background:var(--accent)"></i>Download clicks</span></div>
+      <div class="bars">${days.map((x) => `<div class="bar"><div class="v" style="height:${(x.visitors / max * 100).toFixed(1)}%"></div>${x.downloads ? `<div class="dl" style="height:${Math.min(100, x.downloads / max * 100).toFixed(1)}%"></div>` : ''}<span class="tip">${fmt(x.d)} · ${x.visitors} visitors · ${x.views} views · ${x.downloads} downloads</span></div>`).join('')}</div>
+      <div class="xax"><span>${fmt(days[0].d)}</span><span>${fmt(days[days.length - 1].d)}</span></div></div>
+    ${s.scroll ? `<div class="lst scrl"><h4>How far down the page they got <span class="sub">· ${s.scroll.views.toLocaleString()} page views</span></h4>${s.scroll.reached.map(([at, p]) => `<div class="li"><i style="width:${p}%"></i><span>${at === 100 ? 'The very end' : at + '% of the page'}</span><b>${p}%</b></div>`).join('')}</div>` : ''}
+    ${s.sections?.length ? (() => { const top = Math.max(1, ...s.sections.map((x) => x.avg)), SEC = { hero: 'Top of the page', os: 'Works across your apps', agents: 'Agents', market: 'Marketplace', private: 'Private by design', download: 'Download', pricing: 'Pricing', faq: 'Questions' };
+      return `<div class="lst scrl"><h4>Time on each part of the page <span class="sub">· average per visit that saw it</span></h4>${s.sections.map((x) => `<div class="li"><i style="width:${(x.avg / top * 100).toFixed(1)}%"></i><span>${esc(SEC[x.v] || x.v)} <span class="sub">· ${s.views ? Math.min(100, Math.round(x.views / s.views * 100)) : 0}% saw it</span></span><b>${x.avg < 60 ? x.avg + 's' : Math.floor(x.avg / 60) + 'm ' + (x.avg % 60) + 's'}</b></div>`).join('')}</div>`; })() : ''}
+    <div class="lists">${['source', 'campaign', 'country', 'city', 'page', 'file', 'device', 'click', 'os'].map(list).join('')}</div>
+    <p class="sub" style="margin-top:14px">Visitors are counted by network address, since the site keeps no cookies. <a href="https://eu.posthog.com/project/404044/web" target="_blank">More in PostHog ↗</a></p>`;
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-tab]');
+  if (t) { document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b === t)); const web = t.dataset.tab === 'web'; document.body.classList.toggle('webtab', web); $('#web').hidden = !web; if (web) loadWeb(); return; }
+  const d = e.target.closest('[data-days]');
+  if (d) { webDays = +d.dataset.days; loadWeb(); }
+});
 let usageOn = false, token = '', users = [], filter = 'all', sel = null;
 // remembered in this browser; Chrome may not keep storage for files opened from disk, so the page's own address
 // (#k=…, never sent anywhere) keeps it too: refresh or bookmark this page and it opens straight away
@@ -101,7 +160,7 @@ async function load() {
 function rows() {
   const q = $('#q').value.trim().toLowerCase(), wk = Date.now() - 7 * 864e5;
   const list = users.filter((u) => (!q || (u.email + ' ' + (u.name || '')).toLowerCase().includes(q)) && (filter === 'all' || (filter === 'week' && u.lastSeen > wk) || (filter === 'trial' && u.via === 'trial') || (filter === 'paid' && u.paid > 0) || (filter === 'free' && u.plan !== 'pro') || (filter === 'credits' && u.credits.used + u.credits.balance > 0) || (filter === 'shared' && u.shared)));
-  $('#rows').innerHTML = list.map((u) => `<tr class="u ${sel === u.id ? 'sel' : ''}" data-u="${u.id}"><td><div class="em">${esc(u.email)}</div><div class="sub">${esc(u.name || '')}</div></td><td data-l="Plan">${planTag(u)}</td><td data-l="Signed up">${day(u.since)}</td><td data-l="Last used">${ago(u.lastSeen)}</td><td data-l="AI engine">${u.use?.engine ? `${esc(ENGINE[u.use.engine] || u.use.engine)}<div class="sub">${esc(u.use.model && u.use.model !== 'default' ? u.use.model : 'Default model')}</div>` : '<span class="sub">—</span>'}</td><td data-l="Time in Arc">${u.use ? `${hrs(u.use.minutes)}<div class="sub">${hrs(u.use.week)} this week</div>` : '<span class="sub">—</span>'}</td><td data-l="Messages">${u.use ? `${u.use.messages}<div class="sub">${u.use.tasks} tasks</div>` : '<span class="sub">—</span>'}</td><td data-l="Credits">${Math.floor(u.credits.balance)}<div class="sub">${Math.floor(u.credits.used)} used</div></td><td data-l="Chats">${u.shared ? `<span class="tag sh">${u.shared.chats} chats</span>` : '<span class="sub">—</span>'}</td></tr>`).join('') || '<tr><td colspan="9" class="empty">No users match.</td></tr>';
+  $('#rows').innerHTML = list.map((u) => `<tr class="u ${sel === u.id ? 'sel' : ''}" data-u="${u.id}"><td><div class="em">${esc(u.email)}</div><div class="sub">${esc(u.name || '')}</div></td><td data-l="Plan">${planTag(u)}</td><td data-l="Signed up">${day(u.since)}</td><td data-l="Last used">${ago(u.lastSeen)}</td><td data-l="Location">${u.use?.city || u.use?.country ? `${esc(u.use.city || u.use.country)}${u.use.city && u.use.country ? `<div class="sub">${esc(u.use.country)}</div>` : ''}` : '<span class="sub">—</span>'}</td><td data-l="AI engine">${u.use?.engine ? `${esc(ENGINE[u.use.engine] || u.use.engine)}<div class="sub">${esc(u.use.model && u.use.model !== 'default' ? u.use.model : 'Default model')}</div>` : '<span class="sub">—</span>'}</td><td data-l="Time in Arc">${u.use ? `${hrs(u.use.minutes)}<div class="sub">${hrs(u.use.week)} this week</div>` : '<span class="sub">—</span>'}</td><td data-l="Messages">${u.use ? `${u.use.messages}<div class="sub">${u.use.tasks} tasks</div>` : '<span class="sub">—</span>'}</td><td data-l="Credits">${Math.floor(u.credits.balance)}<div class="sub">${Math.floor(u.credits.used)} used</div></td><td data-l="Chats">${u.shared ? `<span class="tag sh">${u.shared.chats} chats</span>` : '<span class="sub">—</span>'}</td></tr>`).join('') || '<tr><td colspan="10" class="empty">No users match.</td></tr>';
 }
 async function openUser(id) {
   sel = id; rows();
@@ -128,7 +187,7 @@ async function start() {
 $('#go').onclick = () => { token = $('#tok').value.trim(); start(); };
 $('#tok').onkeydown = (e) => { if (e.key === 'Enter') $('#go').click(); };
 $('#q').oninput = rows;
-$('#reload').onclick = load;
+$('#reload').onclick = () => (document.body.classList.contains('webtab') ? loadWeb() : load());
 $('#out').onclick = () => { try { localStorage.removeItem('arcAdmin'); } catch {} location.replace(location.pathname); };
 document.addEventListener('click', (e) => {
   const f = e.target.closest('[data-f]'); if (f) { filter = f.dataset.f; load(); return; }
